@@ -1,0 +1,1189 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>RIOTECH — 모터 선정의 근거를 만드세요</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<link rel="stylesheet" href="colors_and_type.css"/>
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: #ffffff;
+  color: #1a1c20;
+  --c: #1a1c20; /* base text color used by color-mix() rules — flips with theme */
+  font-family: var(--rt-font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+body.theme-dark {
+  --c: #ffffff;
+  background-color: #1a2744;
+  color: #ffffff;
+}
+/* Card surface system — solid brand colors.
+   Light = Riotech brand blue #1d4289; Dark = Riotech logo grey #888b8d.
+   Text inside cards uses --c override = white (handled per-card below). */
+body {
+  --card-bg:        #1d4289;
+  --card-bg-hover:  #244c9c;
+  --card-line:      #16356e;
+  --card-border:    #16356e;
+}
+body.theme-dark {
+  --card-bg:        #888b8d;
+  --card-bg-hover:  #999c9e;
+  --card-line:      #6d7072;
+  --card-border:    #6d7072;
+}
+a { color: inherit; text-decoration: none; }
+button { cursor: pointer; border: 0; font-family: inherit; }
+
+@keyframes aurora-drift {
+  0%,100% { transform: translateX(-50%) scaleY(1); opacity:1; }
+  50%      { transform: translateX(-50%) scaleY(1.07); opacity:.85; }
+}
+@keyframes aurora-blob {
+  0%,100% { transform: translate(0,0) scale(1); }
+  33%      { transform: translate(30px,-18px) scale(1.07); }
+  66%      { transform: translate(-18px,12px) scale(.95); }
+}
+@keyframes float-card {
+  0%,100% { transform: perspective(1800px) rotateX(3.5deg) translateY(0px); }
+  50%      { transform: perspective(1800px) rotateX(3.5deg) translateY(-9px); }
+}
+@keyframes fade-up { from { opacity:0; transform:translateY(22px); } to { opacity:1; transform:translateY(0); } }
+@keyframes pulse-dot { 0%,100% { opacity:1; } 50% { opacity:.3; } }
+@keyframes ticker { from { transform:translateX(0); } to { transform:translateX(-50%); } }
+@keyframes cta-glow {
+  0%,100% { box-shadow: 0 0 0 0 rgba(29,66,137,0); }
+  50%      { box-shadow: 0 0 40px 6px rgba(29,66,137,0.45); }
+}
+
+/* Nav — default = light (hero is light) */
+.nav {
+  height:64px; padding:0 48px;
+  display:flex; align-items:center; justify-content:space-between;
+  position:sticky; top:0; z-index:100;
+  background:rgba(255,255,255,0.92);
+  backdrop-filter:blur(16px) saturate(140%);
+  border-bottom:1px solid rgba(0,0,0,0.06);
+  transition:background .45s ease, border-color .45s ease, color .45s ease;
+}
+.nav-links { display:flex; gap:28px; list-style:none; margin:0; padding:0; }
+.nav-links a { font-size:14px; font-weight:500; color:rgba(26,28,32,0.55); transition:color .35s; }
+.nav-links a:hover { color:#1a1c20; }
+.nav-logo { transition:opacity .45s ease; }
+.nav-logo-light { display:block; }
+.nav-logo-dark  { display:none; }
+.nav.nav-dark .nav-logo-light { display:none; }
+.nav.nav-dark .nav-logo-dark  { display:block; }
+/* Nav dark mode — for navy sections */
+.nav.nav-dark {
+  background:rgba(26,39,68,0.92);
+  border-bottom-color:rgba(255,255,255,0.06);
+}
+.nav.nav-dark .nav-links a { color:rgba(255,255,255,0.75); }
+.nav.nav-dark .nav-links a:hover { color:#fff; }
+.nav.nav-dark .btn-p { background:#fff; color:#1a2744; }
+.nav.nav-dark .btn-p:hover { background:rgba(255,255,255,0.88); }
+
+/* Buttons */
+.btn-p {
+  display:inline-flex; align-items:center; justify-content:center;
+  padding:0 34px; height:54px; border-radius:100px;
+  background:var(--rt-brand-500, #1d4289); color:#fff;
+  font-size:17px; font-weight:600; letter-spacing:-.2px;
+  transition:background .2s; animation:cta-glow 5s ease-in-out infinite;
+}
+.btn-p:hover { background:#254fa8; }
+.btn-p--compact { height:42px; padding:0 22px; font-size:15px; }
+.btn-g {
+  display:inline-flex; align-items:center; justify-content:center;
+  padding:0 32px; height:54px; border-radius:100px;
+  background:transparent; color:rgba(26,28,32,0.65);
+  font-size:17px; font-weight:500;
+  border:1px solid rgba(26,28,32,0.18);
+  transition:border-color .2s, color .2s;
+}
+.btn-g:hover { border-color:rgba(26,28,32,0.4); color:#1a1c20; }
+/* Section-level data-theme="dark" still exists on proof/process/cta/footer
+   for legacy reasons, but those rules should only apply when the body is
+   actually dark (otherwise white-on-white in inverted layout). */
+body.theme-dark [data-theme="dark"] .btn-g { color:rgba(255,255,255,.7); border-color:rgba(255,255,255,.2); }
+body.theme-dark [data-theme="dark"] .btn-g:hover { color:#fff; border-color:rgba(255,255,255,.45); }
+
+/* Hero */
+.hero {
+  position:relative; overflow:hidden;
+  padding:128px 48px 80px;
+  min-height:90vh;
+}
+.aurora-layer { position:absolute; inset:0; pointer-events:none; overflow:hidden; transition:opacity .25s ease; }
+/* Aurora is decorative — dim it on dark theme so it doesn't fight the navy background */
+body.theme-dark .aurora-layer { opacity:0.4; }
+.a-main {
+  position:absolute; top:-300px; left:50%;
+  width:1500px; height:900px;
+  background:radial-gradient(ellipse at 50% 40%,
+    rgba(29,66,137,.09) 0%, rgba(42,86,160,.05) 28%,
+    rgba(80,120,195,.02) 55%, transparent 72%);
+  filter:blur(52px);
+  animation:aurora-drift 14s ease-in-out infinite;
+}
+.a-grid {
+  position:absolute; inset:0;
+  background-image:
+    linear-gradient(rgba(29,66,137,.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(29,66,137,.035) 1px, transparent 1px);
+  background-size:80px 80px;
+  -webkit-mask-image:radial-gradient(ellipse 90% 65% at 50% 0%, black 0%, transparent 68%);
+  mask-image:radial-gradient(ellipse 90% 65% at 50% 0%, black 0%, transparent 68%);
+}
+
+.hero-inner {
+  max-width:1280px; margin:0 auto; position:relative;
+  display:grid; grid-template-columns:minmax(420px, 1fr) 1.2fr; gap:48px;
+  align-items:center;
+}
+.hero-text { padding-right:8px; }
+.hero-tag {
+  display:inline-flex; align-items:center; gap:8px;
+  padding:6px 16px 6px 10px;
+  background:rgba(29,66,137,.06); border:1px solid rgba(29,66,137,.12);
+  border-radius:100px; font-size:13px; color:#5b6880;
+  margin-bottom:36px;
+  animation:fade-up .6s ease both;
+}
+.tag-dot {
+  width:7px; height:7px; border-radius:50%;
+  background:#05b169; box-shadow:0 0 8px rgba(5,177,105,.7);
+  animation:pulse-dot 2.2s ease-in-out infinite;
+}
+.hero-h1 {
+  font-size:clamp(40px,4.2vw,62px); font-weight:400;
+  letter-spacing:-1.6px; line-height:1.08;
+  color:#1a1c20;
+  margin:0 0 22px; max-width:560px;
+  animation:fade-up .7s .1s ease both;
+}
+.hero-h1 em {
+  font-style:normal;
+  background:linear-gradient(130deg, #1a2744 10%, #1d4289 45%, #4b7cc5 100%);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.hero-sub {
+  font-size:16px; line-height:1.6; color:rgba(26,28,32,.6);
+  max-width:440px; margin:0 0 28px;
+  animation:fade-up .7s .2s ease both;
+}
+.hero-cta {
+  display:flex; flex-direction:column; gap:8px;
+  max-width:360px; margin-bottom:0;
+  animation:fade-up .7s .3s ease both;
+}
+.hero-cta .btn-cta {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:14px 22px; height:auto; font-size:15px;
+  text-align:left; animation:none;
+}
+.hero-cta .btn-cta small {
+  font-weight:400; opacity:.7;
+  font-family:var(--rt-font-mono); font-size:11.5px;
+  letter-spacing:.02em; margin-left:14px; flex-shrink:0;
+}
+
+/* Hero — dark theme overrides (page now starts dark, switches to light after ticker) */
+body.theme-dark .hero-h1 { color:#fff; }
+body.theme-dark .hero-h1 em {
+  background:linear-gradient(130deg, #a8c5e8 10%, #6e9cd9 45%, #4b7cc5 100%);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+body.theme-dark .hero-sub { color:rgba(255,255,255,.65); }
+body.theme-dark .hero-tag {
+  background:rgba(255,255,255,.06);
+  border-color:rgba(255,255,255,.16);
+  color:rgba(255,255,255,.72);
+}
+body.theme-dark .btn-g {
+  color:rgba(255,255,255,.7);
+  border-color:rgba(255,255,255,.2);
+}
+body.theme-dark .btn-g:hover { color:#fff; border-color:rgba(255,255,255,.45); }
+
+/* Floating table — white card with depth */
+.card-wrap { position:relative; animation:fade-up .8s .45s ease both; }
+.card-glow {
+  position:absolute; inset:-4px; border-radius:30px;
+  background:linear-gradient(135deg, rgba(29,66,137,.12) 0%, rgba(29,66,137,.04) 55%, transparent 80%);
+  filter:blur(28px);
+}
+.card-float { animation:float-card 7s ease-in-out infinite; }
+.compare-card {
+  position:relative;
+  background:#fff; border:1px solid rgba(0,0,0,.08);
+  border-radius:24px; overflow:hidden;
+  box-shadow:0 8px 24px rgba(26,39,68,.08),
+             0 28px 64px rgba(26,39,68,.14),
+             0 56px 120px rgba(26,39,68,.20);
+}
+/* Hint label that points down to the slider, nudging users to interact */
+.slider-hint {
+  position:absolute;
+  top:-44px; left:50%; transform:translateX(-50%);
+  background:#1d4289; color:#fff;
+  padding:8px 16px; border-radius:100px;
+  font-size:12px; font-weight:500;
+  white-space:nowrap; z-index:6;
+  animation:fade-up .6s 1.4s ease both, hint-bob 2.4s 2s ease-in-out infinite;
+  box-shadow:0 6px 18px rgba(29,66,137,.35);
+  transition:opacity .35s ease;
+}
+.slider-hint::after {
+  content:''; position:absolute;
+  bottom:-5px; left:50%; transform:translateX(-50%) rotate(45deg);
+  width:10px; height:10px; background:#1d4289;
+}
+@keyframes hint-bob { 0%,100% { transform:translateX(-50%) translateY(0); } 50% { transform:translateX(-50%) translateY(-3px); } }
+/* Subtle pulse on slider thumbs to signal "drag me" */
+@keyframes thumb-pulse {
+  0%,100% { box-shadow:0 0 0 0 rgba(5,177,105,0); }
+  50%      { box-shadow:0 0 0 8px rgba(5,177,105,.22); }
+}
+.filter-range { animation:none; }
+/* Card header row */
+.card-head {
+  padding:15px 22px; display:flex; align-items:center;
+  justify-content:space-between;
+  border-bottom:1px solid rgba(0,0,0,.06);
+}
+.card-head-left { display:flex; align-items:center; gap:10px; }
+.card-title { font-size:13px; font-weight:600; color:#1a1c20; }
+.card-sub { font-family:var(--rt-font-mono); font-size:11px; color:#8a8f99; }
+.card-head-right { display:flex; align-items:center; gap:10px; }
+.btn-reset {
+  font-size:11px; color:#8a8f99; background:transparent;
+  padding:4px 10px; border-radius:6px; border:1px solid rgba(0,0,0,.1);
+  display:flex; align-items:center; gap:4px; transition:all .18s;
+}
+.btn-reset:hover { color:#1a1c20; border-color:rgba(0,0,0,.25); }
+/* Mode toggle */
+/* .mode-toggle {
+  display:flex; border-radius:8px; overflow:hidden;
+  border:1px solid rgba(255,255,255,.1);
+}
+.mode-btn {
+  font-size:11px; font-weight:600; padding:4px 12px;
+  background:transparent; color:#a0a6b0;
+  display:flex; align-items:center; gap:5px; transition:all .18s;
+  letter-spacing:.03em;
+}
+.mode-btn.active { background:rgba(255,255,255,.08); color:#fff; }
+.mode-btn .dot {
+  width:6px; height:6px; border-radius:50%;
+}
+.mode-btn.sample .dot { background:#f4b000; }
+.mode-btn.live .dot { background:#05b169; box-shadow:0 0 6px rgba(5,177,105,.6); }
+.mode-btn.live:not(.active) .dot { background:#3a3e46; box-shadow:none; } */
+/* Filter bar */
+.filter-bar {
+  padding:12px 22px; display:flex; align-items:center; gap:20px;
+  border-bottom:1px solid rgba(0,0,0,.06);
+  flex-wrap:wrap;
+}
+.filter-group { display:flex; align-items:center; gap:8px; }
+.filter-label {
+  font-size:11px; color:#8a8f99; font-weight:500;
+  min-width:40px;
+}
+.filter-value {
+  font-family:var(--rt-font-mono); font-size:13px; font-weight:600;
+  color:#1a1c20; min-width:48px; text-align:right;
+}
+.filter-unit { font-size:11px; color:#8a8f99; margin-left:2px; }
+/* Voltage pills */
+.volt-pills { display:flex; gap:4px; }
+.volt-pill {
+  font-family:var(--rt-font-mono); font-size:12px; font-weight:600;
+  padding:5px 14px; border-radius:8px;
+  background:rgba(0,0,0,.03); color:#8a8f99;
+  border:1px solid rgba(0,0,0,.08);
+  transition:all .18s;
+}
+.volt-pill.active {
+  background:var(--rt-brand-500); color:#fff;
+  border-color:var(--rt-brand-500);
+}
+.volt-pill:hover:not(.active) { background:rgba(0,0,0,.06); color:#1a1c20; }
+/* Range slider */
+.filter-range {
+  -webkit-appearance:none; appearance:none;
+  width:120px; height:4px; border-radius:2px;
+  background:rgba(0,0,0,.08);
+  outline:none;
+}
+.filter-range::-webkit-slider-thumb {
+  -webkit-appearance:none; appearance:none;
+  width:14px; height:14px; border-radius:50%;
+  background:#fff; border:2px solid var(--rt-brand-500);
+  cursor:pointer;
+  animation:thumb-pulse 2.4s ease-in-out infinite;
+}
+.filter-range::-moz-range-thumb {
+  width:14px; height:14px; border-radius:50%;
+  background:#fff; border:2px solid var(--rt-brand-500);
+  cursor:pointer;
+  animation:thumb-pulse 2.4s ease-in-out infinite;
+}
+/* Once user has interacted with a slider, stop nudging */
+.filter-range.touched::-webkit-slider-thumb,
+.filter-range.touched::-moz-range-thumb { animation:none; }
+/* Table */
+.ct { width:100%; border-collapse:collapse; font-size:13px; table-layout:fixed; }
+.ct thead, .ct tbody { display:table; width:100%; table-layout:fixed; }
+.ct tbody { display:block; max-height:520px; overflow-y:auto; }
+.ct thead { display:table; width:calc(100% - 6px); }
+.ct tbody::-webkit-scrollbar { width:6px; }
+.ct tbody::-webkit-scrollbar-track { background:transparent; }
+.ct tbody::-webkit-scrollbar-thumb { background:rgba(0,0,0,.1); border-radius:3px; }
+.ct tbody::-webkit-scrollbar-thumb:hover { background:rgba(0,0,0,.18); }
+.ct tbody tr { display:table; width:100%; table-layout:fixed; }
+.ct th {
+  padding:9px 18px; text-align:right;
+  font-size:11px; font-weight:500; color:#8a8f99; letter-spacing:.025em;
+  border-bottom:1px solid rgba(0,0,0,.06);
+  cursor:pointer; user-select:none; transition:color .15s;
+}
+.ct th:nth-child(1) { width:38%; text-align:left; cursor:default; }
+.ct th:nth-child(2) { width:12%; }
+.ct th:nth-child(3) { width:25%; }
+.ct th:nth-child(4) { width:25%; }
+.ct th:hover { color:#1a1c20; }
+.ct th .sort-arrow { font-size:9px; margin-left:3px; opacity:0; transition:opacity .15s; }
+.ct th.sorted .sort-arrow { opacity:1; color:var(--rt-brand-500); }
+.ct td { padding:11px 18px; border-bottom:1px solid rgba(0,0,0,.04); text-align:right; }
+.ct td:first-child { text-align:left; }
+.ct tr:last-child td { border-bottom:0; }
+.ct tr.filtered-out { display:none; }
+.td-name { font-weight:600; font-size:13px; color:#1a1c20; }
+.td-model { font-family:var(--rt-font-mono); font-size:11px; color:#8a8f99; margin-top:2px; }
+.td-num { font-family:var(--rt-font-mono); font-size:13px; font-weight:500; text-align:right; color:#1a1c20; }
+.td-unit { font-size:11px; color:#8a8f99; font-weight:400; }
+.ct-best { color:#05b169 !important; }
+.ct-foot {
+  padding:11px 18px; border-top:1px solid rgba(0,0,0,.06);
+  font-size:11px; color:#8a8f99; display:flex; align-items:center; gap:6px;
+}
+.ct-foot .match-count { font-family:var(--rt-font-mono); font-weight:600; color:#1a1c20; }
+.ct-foot .match-sep { color:#ccc; }
+
+/* Partner ticker — white bg for logos with backgrounds */
+.ticker-band {
+  border-top:none;
+  border-bottom:none;
+  padding:56px 0;
+  overflow:hidden; position:relative;
+  background:#fff;
+}
+.ticker-label {
+  text-align:center; font-size:12px; letter-spacing:.1em;
+  text-transform:uppercase; color:#8a8f99; margin-bottom:28px;
+}
+.ticker-track { display:flex; width:max-content; animation:ticker 32s linear infinite; gap:16px; }
+.ticker-track:hover { animation-play-state:paused; }
+.logo-tile {
+  flex-shrink:0;
+  width:220px; height:90px;
+  background:#fff; border:1px solid rgba(0,0,0,.08);
+  border-radius:14px; display:flex; align-items:center; justify-content:center;
+  padding:16px 24px;
+  transition:background .2s, border-color .2s;
+}
+.logo-tile:hover { background:#f8f8f8; border-color:rgba(0,0,0,.15); }
+.logo-tile img {
+  max-height:56px; max-width:172px; object-fit:contain;
+  transition:opacity .2s, filter .45s ease;
+}
+.logo-tile:hover img { opacity:.85; }
+
+/* Dark theme — ticker turns into white silhouettes on the dark navy bg.
+   GSAP's body.theme-dark class drives this; light mode keeps colored logos. */
+body.theme-dark .ticker-band { background:transparent; }
+body.theme-dark .logo-tile {
+  background:transparent;
+  border-color:rgba(255,255,255,.1);
+}
+body.theme-dark .logo-tile:hover {
+  background:rgba(255,255,255,.04);
+  border-color:rgba(255,255,255,.2);
+}
+/* brightness(0)+invert(1) flattens to white, then brightness(.68) brings it to
+   ~rgb(173) — matches --rt-on-dark-soft #a8acb3, the brand's dark-bg muted color
+   (logo grey #888b8d is for light bg; on dark navy it reads too dim). */
+body.theme-dark .logo-tile img { filter:brightness(0) invert(1) brightness(.68); }
+
+/* Proof section — dark navy theme */
+.proof-section { padding:96px 48px; background:transparent; }
+.proof-inner { max-width:1200px; margin:0 auto; }
+.section-label {
+  font-size:12px; letter-spacing:.1em; text-transform:uppercase;
+  color:color-mix(in srgb, var(--c) 40%, transparent); margin-bottom:16px;
+}
+.section-h2 {
+  font-size:clamp(36px,4vw,56px); font-weight:400;
+  letter-spacing:-1.5px; line-height:1.08;
+  margin:0 0 56px; max-width:760px;
+  color:inherit;
+}
+.section-h2 span { opacity:.5; }
+
+/* 2×2 stat grid — dark navy */
+.stat-grid {
+  display:grid; grid-template-columns:1fr 1fr;
+  gap:1px; border-radius:20px; overflow:hidden;
+  border:1px solid var(--card-border);
+  margin-bottom:2px;
+  background:var(--card-line);
+}
+.stat-cell {
+  background:var(--card-bg); padding:48px;
+  transition:background .2s;
+  --c: #ffffff; color: #ffffff;
+}
+.stat-cell:hover { background:var(--card-bg-hover); }
+body.theme-dark .stat-cell { --c: #1a1c20; color: #1a1c20; }
+/* On grey card bg, sub-text needs higher opacity to stay readable */
+body.theme-dark .stat-cell-label { color:color-mix(in srgb, var(--c) 92%, transparent); }
+body.theme-dark .stat-desc       { color:color-mix(in srgb, var(--c) 80%, transparent); }
+body.theme-dark .stat-unit       { color:color-mix(in srgb, var(--c) 70%, transparent); }
+.stat-num--tbd { opacity:.35; font-weight:300; }
+.stat-cell-label {
+  font-size:12px; letter-spacing:.09em; text-transform:uppercase; font-weight:600;
+  color:color-mix(in srgb, var(--c) 70%, transparent); margin-bottom:18px;
+}
+.stat-num {
+  font-family:var(--rt-font-mono);
+  font-size:clamp(44px,5vw,64px); font-weight:500;
+  line-height:1; letter-spacing:-2px; color:inherit; margin-bottom:10px;
+}
+.stat-unit { font-size:24px; color:color-mix(in srgb, var(--c) 40%, transparent); letter-spacing:0; margin-left:4px; }
+.stat-desc { font-size:15px; color:color-mix(in srgb, var(--c) 55%, transparent); line-height:1.55; max-width:340px; }
+
+/* Bar chart inside stat cell — dark */
+.bar-chart { margin-top:28px; display:flex; flex-direction:column; gap:10px; }
+.bar-row { display:flex; align-items:center; gap:12px; }
+.bar-lbl { font-size:11px; color:color-mix(in srgb, var(--c) 45%, transparent); font-family:var(--rt-font-mono); width:72px; flex-shrink:0; }
+.bar-track {
+  flex:1; height:5px; background:color-mix(in srgb, var(--c) 8%, transparent);
+  border-radius:100px; overflow:hidden;
+}
+.bar-fill { height:100%; border-radius:100px;
+  background:linear-gradient(90deg, #4b7cc5, #7ba3e0); }
+.bar-val { font-family:var(--rt-font-mono); font-size:11px; color:color-mix(in srgb, var(--c) 45%, transparent); width:56px; text-align:right; }
+
+/* Case study slot — dark navy */
+.case-row {
+  display:grid; grid-template-columns:1fr 1fr; gap:1px;
+  border-radius:20px; overflow:hidden;
+  border:1px solid color-mix(in srgb, var(--c) 8%, transparent);
+  margin-top:48px;
+  background:color-mix(in srgb, var(--c) 6%, transparent);
+}
+.case-copy { background:color-mix(in srgb, var(--c) 4%, transparent); padding:56px; }
+.case-tags { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:22px; }
+.case-tag {
+  font-size:11px; font-weight:600; letter-spacing:.06em;
+  padding:5px 12px; border-radius:100px;
+  border:1px solid color-mix(in srgb, var(--c) 15%, transparent);
+  color:color-mix(in srgb, var(--c) 50%, transparent); text-transform:uppercase;
+}
+.case-h3 {
+  font-size:30px; font-weight:400; letter-spacing:-.5px;
+  line-height:1.2; margin:0 0 18px; color:inherit;
+}
+.case-body { font-size:15px; line-height:1.65; color:color-mix(in srgb, var(--c) 55%, transparent); margin-bottom:36px; }
+.case-stats { display:flex; gap:36px; }
+.case-stat-num {
+  font-family:var(--rt-font-mono); font-size:32px;
+  font-weight:500; color:#05b169; letter-spacing:-1px; line-height:1;
+}
+.case-stat-lbl { font-size:12px; color:color-mix(in srgb, var(--c) 40%, transparent); margin-top:5px; }
+
+.case-doc { background:color-mix(in srgb, var(--c) 3%, transparent); padding:48px; display:flex; flex-direction:column; justify-content:center; }
+.doc-label { font-size:11px; letter-spacing:.1em; color:color-mix(in srgb, var(--c) 40%, transparent); text-transform:uppercase; margin-bottom:24px; }
+.doc-sheet {
+  background:color-mix(in srgb, var(--c) 6%, transparent); border-radius:14px;
+  border:1px solid color-mix(in srgb, var(--c) 8%, transparent); overflow:hidden;
+  box-shadow:0 16px 64px rgba(0,0,0,.25);
+}
+.doc-sheet-head {
+  padding:14px 20px; display:flex; justify-content:space-between; align-items:center;
+  border-bottom:1px solid color-mix(in srgb, var(--c) 6%, transparent);
+}
+.doc-sheet-title { font-size:13px; font-weight:600; color:inherit; }
+.doc-badge { font-size:10px; font-weight:700; background:#f4b000; color:#0a0b0d;
+  border-radius:100px; padding:2px 9px; }
+.doc-row {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:10px 20px; border-bottom:1px solid color-mix(in srgb, var(--c) 5%, transparent);
+  font-size:12px;
+}
+.doc-row:last-child { border-bottom:0; }
+.doc-row-key { color:color-mix(in srgb, var(--c) 45%, transparent); }
+.doc-row-val { font-family:var(--rt-font-mono); font-size:12px; font-weight:500; color:inherit; }
+.doc-row-val.up { color:#05b169; }
+.doc-row-val.dn { color:#cf202f; }
+.doc-foot { padding:12px 20px; border-top:1px solid color-mix(in srgb, var(--c) 6%, transparent); font-size:11px; color:color-mix(in srgb, var(--c) 35%, transparent); }
+
+/* Process section — dark navy */
+.process-section { padding:96px 48px; background:transparent; }
+.process-inner { max-width:1200px; margin:0 auto; }
+.process-grid {
+  display:grid; grid-template-columns:repeat(3,1fr); gap:1px;
+  background:var(--card-line);
+  border-radius:22px; overflow:hidden;
+  border:1px solid var(--card-border);
+  margin-top:16px;
+}
+.process-card {
+  background:var(--card-bg); padding:44px;
+  display:flex; flex-direction:column;
+  transition:background .2s;
+  --c: #ffffff; color: #ffffff;
+}
+.process-card:hover { background:var(--card-bg-hover); }
+body.theme-dark .process-card { --c: #1a1c20; color: #1a1c20; }
+body.theme-dark .process-step { color:color-mix(in srgb, var(--c) 80%, transparent); }
+body.theme-dark .process-kr   { color:color-mix(in srgb, var(--c) 88%, transparent); }
+body.theme-dark .process-body { color:color-mix(in srgb, var(--c) 90%, transparent); }
+.process-step { font-family:var(--rt-font-mono); font-size:12px; color:color-mix(in srgb, var(--c) 55%, transparent); margin-bottom:28px; }
+.process-en {
+  font-size:38px; font-weight:400; letter-spacing:-.6px;
+  margin-bottom:4px; color:inherit;
+}
+.process-kr { font-size:14px; color:color-mix(in srgb, var(--c) 70%, transparent); margin-bottom:24px; }
+.process-body { font-size:15px; line-height:1.65; color:color-mix(in srgb, var(--c) 75%, transparent); flex:1; margin-bottom:28px; }
+
+/* Artifact doc mockup inside process card — dark */
+.artifact-doc {
+  background:color-mix(in srgb, var(--c) 5%, transparent); border-radius:12px;
+  border:1px solid color-mix(in srgb, var(--c) 8%, transparent);
+  overflow:hidden; margin-bottom:20px;
+}
+.artifact-doc-head {
+  padding:10px 14px; display:flex; align-items:center; gap:10px;
+  border-bottom:1px solid color-mix(in srgb, var(--c) 6%, transparent);
+}
+.artifact-icon {
+  width:28px; height:28px; border-radius:6px;
+  background:rgba(75,124,197,.3); border:1px solid rgba(75,124,197,.4);
+  display:flex; align-items:center; justify-content:center;
+  font-size:14px; flex-shrink:0;
+}
+.artifact-doc-title { font-size:12px; font-weight:600; color:inherit; }
+.artifact-doc-sub { font-size:11px; color:color-mix(in srgb, var(--c) 60%, transparent); margin-top:1px; }
+.artifact-items { padding:10px 14px 14px; display:flex; flex-direction:column; gap:7px; }
+.artifact-item {
+  font-size:12px; line-height:1.45;
+  color:color-mix(in srgb, var(--c) 82%, transparent);
+  display:flex; align-items:flex-start; gap:8px;
+}
+.artifact-item::before {
+  content:""; width:4px; height:4px; border-radius:50%;
+  background:color-mix(in srgb, var(--c) 45%, transparent);
+  margin-top:7px; flex-shrink:0;
+}
+.artifact-lines { padding:12px 14px; display:flex; flex-direction:column; gap:6px; }
+.artifact-line {
+  height:6px; border-radius:3px;
+  background:color-mix(in srgb, var(--c) 8%, transparent);
+}
+.artifact-line.short { width:55%; }
+.artifact-line.med { width:75%; }
+.artifact-line.long { width:90%; }
+.artifact-line.accent { background:rgba(75,124,197,.4); width:40%; }
+
+/* Ticker in process */
+.process-ticker-label { font-size:12px; color:color-mix(in srgb, var(--c) 55%, transparent); text-transform:uppercase;
+  letter-spacing:.1em; margin-top:56px; margin-bottom:24px; }
+
+/* CTA — dark theme */
+.cta-section {
+  padding:120px 48px; text-align:center;
+  position:relative; overflow:hidden;
+}
+.cta-aurora {
+  position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+  width:900px; height:600px;
+  background:radial-gradient(ellipse at 50% 40%,
+    rgba(75,124,197,.12) 0%, transparent 65%);
+  filter:blur(72px);
+  pointer-events:none;
+}
+.cta-inner { max-width:900px; margin:0 auto; position:relative; }
+.cta-h2 {
+  font-size:clamp(40px,5vw,68px); font-weight:400;
+  letter-spacing:-2px; line-height:1.06;
+  color:inherit;
+  margin:0 0 22px;
+}
+.cta-h2 span { color:color-mix(in srgb, var(--c) 35%, transparent); }
+.cta-sub { font-size:19px; color:color-mix(in srgb, var(--c) 60%, transparent); line-height:1.55; margin:0 0 48px; }
+.cta-btns { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+
+/* Footer — dark */
+footer {
+  background:transparent;
+  border-top:1px solid color-mix(in srgb, var(--c) 8%, transparent);
+  padding:64px 48px 48px;
+}
+.foot-inner { max-width:1200px; margin:0 auto; }
+.foot-grid {
+  display:grid; grid-template-columns:2fr 1fr 1fr 1fr;
+  gap:48px; margin-bottom:48px;
+}
+.foot-brand img { height:22px; margin-bottom:14px; display:block; filter:brightness(0) opacity(.85); transition:filter .35s ease; }
+body.theme-dark .foot-brand img { filter:brightness(0) invert(1) opacity(.85); }
+.foot-brand p { font-size:14px; color:color-mix(in srgb, var(--c) 50%, transparent); line-height:1.6; margin:0; }
+.foot-col h5 { font-size:14px; font-weight:600; margin:0 0 12px; color:color-mix(in srgb, var(--c) 85%, transparent); }
+.foot-col a {
+  display:block; font-size:14px; color:color-mix(in srgb, var(--c) 45%, transparent);
+  margin-bottom:8px; transition:color .18s;
+}
+.foot-col a:hover { color:inherit; }
+.foot-bottom {
+  padding-top:24px; border-top:1px solid color-mix(in srgb, var(--c) 8%, transparent);
+  display:flex; justify-content:space-between; align-items:center;
+  font-size:13px; color:color-mix(in srgb, var(--c) 35%, transparent);
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .nav { padding:0 24px; }
+  .hero { padding:100px 24px 60px; }
+  .ticker-band, .proof-section, .process-section, .cta-section { padding:64px 24px; }
+  .stat-grid { grid-template-columns:1fr; }
+  .case-row { grid-template-columns:1fr; }
+  .process-grid { grid-template-columns:1fr; }
+  .foot-grid { grid-template-columns:1fr 1fr; gap:32px; }
+}
+</style>
+</head>
+<body class="theme-dark">
+
+<!-- NAV -->
+<nav class="nav nav-dark" id="main-nav">
+  <img src="assets/01_logo-original.svg" alt="RIOTECH" class="nav-logo nav-logo-light" style="height:22px;"/>
+  <img src="assets/02_logo-white.svg" alt="RIOTECH" class="nav-logo nav-logo-dark" style="height:22px;"/>
+  <ul class="nav-links">
+    <li><a href="#">서비스</a></li>
+    <li><a href="#">비교 가이드</a></li>
+    <li><a href="#">케이스</a></li>
+    <li><a href="#">회사 소개</a></li>
+  </ul>
+  <button class="btn-p btn-p--compact">맞춤 추천받기</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="aurora-layer">
+    <div class="a-main"></div>
+    <div class="a-grid"></div>
+  </div>
+  <div class="hero-inner">
+    <div class="hero-text">
+      <div class="hero-tag">
+        <span class="tag-dot"></span>15개 글로벌 브랜드 · 즉시 비교
+      </div>
+      <h1 class="hero-h1">
+        모터 선정,<br/>
+        <em>'이걸로 가겠다'</em>고<br/>
+        말할 근거가<br/>
+        있습니까?
+      </h1>
+      <p class="hero-sub">
+        옆 비교표를 직접 만져보세요. 슬라이더와 필터를 조정하면 결과가 즉시 갱신됩니다.
+      </p>
+      <div class="hero-cta">
+        <button class="btn-p btn-cta">맞춤 추천받기 <small>48h 내 초안</small></button>
+        <button class="btn-g btn-cta">기술 자료 받기 <small>PDF · 3MB</small></button>
+      </div>
+    </div>
+
+    <!-- Floating table card -->
+    <div class="card-wrap">
+      <div class="card-glow"></div>
+      <div class="slider-hint">↓ 슬라이더를 움직여보세요</div>
+      <div class="card-float">
+        <div class="compare-card" id="compareCard">
+          <!-- Header -->
+          <div class="card-head">
+            <div class="card-head-left">
+              <span class="card-title">ø22 BLDC</span>
+              <span class="card-sub">Slotless</span>
+            </div>
+            <div class="card-head-right">
+              <button class="btn-reset" id="btnReset">↻ 초기화</button>
+            </div>
+          </div>
+          <!-- Filter bar -->
+          <div class="filter-bar">
+            <div class="filter-group">
+              <span class="filter-label">전압</span>
+              <div class="volt-pills">
+                <button class="volt-pill" data-volt="12">12V</button>
+                <button class="volt-pill active" data-volt="24">24V</button>
+              </div>
+            </div>
+            <div class="filter-group">
+              <span class="filter-label">정격토크</span>
+              <span class="filter-value">≥ <span id="torqueVal">0</span></span><span class="filter-unit">mNm</span>
+              <input type="range" class="filter-range" id="torqueRange" min="0" max="100" value="0" step="0.1"/>
+            </div>
+            <div class="filter-group">
+              <span class="filter-label">정격속도</span>
+              <span class="filter-value">≥ <span id="speedVal">0</span></span><span class="filter-unit">rpm</span>
+              <input type="range" class="filter-range" id="speedRange" min="0" max="70000" value="0" step="500"/>
+            </div>
+          </div>
+          <!-- Table -->
+          <table class="ct" id="ctTable">
+            <thead>
+              <tr>
+                <th>브랜드 / 모델</th>
+                <th data-col="volt">전압 <span class="sort-arrow">▼</span></th>
+                <th data-col="torque">정격토크 <span class="sort-arrow">▼</span></th>
+                <th data-col="speed" class="sorted">정격속도 <span class="sort-arrow">▼</span></th>
+              </tr>
+            </thead>
+            <tbody id="ctBody"></tbody>
+          </table>
+          <div class="ct-foot">
+            <span class="match-count" id="matchCount">12</span>
+            <span class="match-sep">/</span>
+            <span><span id="totalCount">12</span>개 충족</span>
+            <span style="margin-left:8px">· 녹색 = 항목 내 최적값</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PARTNER TICKER -->
+<div class="ticker-band" data-theme="light">
+  <div class="ticker-label">파트너 제조사 · 15개 글로벌 브랜드</div>
+  <div class="ticker-track" id="ticker">
+    <div class="logo-tile"><img src="assets/partners/Portescap.svg" alt="Portescap"/></div>
+    <div class="logo-tile"><img src="assets/partners/Assun.svg" alt="Assun"/></div>
+    <div class="logo-tile"><img src="assets/partners/orbray.svg" alt="Orbray"/></div>
+    <div class="logo-tile"><img src="assets/partners/Kinco.svg" alt="Kinco"/></div>
+    <div class="logo-tile"><img src="assets/partners/zeroerr.svg" alt="ZeroErr"/></div>
+    <div class="logo-tile"><img src="assets/partners/Fulling.svg" alt="Fulling"/></div>
+    <div class="logo-tile"><img src="assets/partners/HCFA.svg" alt="HCFA"/></div>
+    <div class="logo-tile"><img src="assets/partners/Shinmaywa.svg" alt="ShinMaywa"/></div>
+    <div class="logo-tile"><img src="assets/partners/videtech.svg" alt="Videtech"/></div>
+    <div class="logo-tile"><img src="assets/partners/welcon.svg" alt="Welcon"/></div>
+    <div class="logo-tile"><img src="assets/partners/Leili.svg" alt="Leili"/></div>
+    <div class="logo-tile"><img src="assets/partners/newstart.svg" alt="Newstart"/></div>
+    <div class="logo-tile"><img src="assets/partners/Symbang.svg" alt="Symbang"/></div>
+    <div class="logo-tile"><img src="assets/partners/Tronsun.svg" alt="Tronsun"/></div>
+    <div class="logo-tile"><img src="assets/partners/zhongling.svg" alt="Zhongling"/></div>
+    <!-- duplicate for seamless loop -->
+    <div class="logo-tile"><img src="assets/partners/Portescap.svg" alt="Portescap"/></div>
+    <div class="logo-tile"><img src="assets/partners/Assun.svg" alt="Assun"/></div>
+    <div class="logo-tile"><img src="assets/partners/orbray.svg" alt="Orbray"/></div>
+    <div class="logo-tile"><img src="assets/partners/Kinco.svg" alt="Kinco"/></div>
+    <div class="logo-tile"><img src="assets/partners/zeroerr.svg" alt="ZeroErr"/></div>
+    <div class="logo-tile"><img src="assets/partners/Fulling.svg" alt="Fulling"/></div>
+    <div class="logo-tile"><img src="assets/partners/HCFA.svg" alt="HCFA"/></div>
+    <div class="logo-tile"><img src="assets/partners/Shinmaywa.svg" alt="ShinMaywa"/></div>
+    <div class="logo-tile"><img src="assets/partners/videtech.svg" alt="Videtech"/></div>
+    <div class="logo-tile"><img src="assets/partners/welcon.svg" alt="Welcon"/></div>
+    <div class="logo-tile"><img src="assets/partners/Leili.svg" alt="Leili"/></div>
+    <div class="logo-tile"><img src="assets/partners/newstart.svg" alt="Newstart"/></div>
+    <div class="logo-tile"><img src="assets/partners/Symbang.svg" alt="Symbang"/></div>
+    <div class="logo-tile"><img src="assets/partners/Tronsun.svg" alt="Tronsun"/></div>
+    <div class="logo-tile"><img src="assets/partners/zhongling.svg" alt="Zhongling"/></div>
+  </div>
+</div>
+
+<!-- PROOF SECTION -->
+<section class="proof-section" data-theme="dark">
+  <div class="proof-inner">
+    <div class="section-label">검증 범위</div>
+    <h2 class="section-h2">
+      데이터로 말하는<br/>
+      <span>모터 선정 근거</span>
+    </h2>
+
+    <div class="stat-grid">
+      <!-- Cell 1: 15 makers -->
+      <div class="stat-cell">
+        <div class="stat-cell-label">동시 취급 제조사</div>
+        <div class="stat-num">15<span class="stat-unit">개사</span></div>
+        <div class="stat-desc">Portescap·Assun·ZeroErr 등 글로벌 상위 모터 제조사 직접 취급. 단일 창구로 비교 가능.</div>
+      </div>
+
+      <!-- Cell 2: placeholder — 보유 모터 DB (DB 완성 시 채워넣음) -->
+      <div class="stat-cell stat-cell--placeholder">
+        <div class="stat-cell-label">보유 모터 DB</div>
+        <div class="stat-num stat-num--tbd">—</div>
+        <div class="stat-desc">데이터베이스 정비 중. 곧 보유 모터 수와 카테고리별 분포를 공개합니다.</div>
+      </div>
+
+      <!-- Cell 3: 취급 모터 카테고리 -->
+      <div class="stat-cell">
+        <div class="stat-cell-label">지원 모터 타입</div>
+        <div class="stat-num">10+<span class="stat-unit">종</span></div>
+        <div class="stat-desc">BLDC(Slotless·Slotted·Outer-rotor)·DC(Coreless·Cored)·Stepper(HB·PM)·Servo Motor·Servo/Linear Actuator 등 풀라인업.</div>
+      </div>
+
+      <!-- Cell 4: 응답 SLA -->
+      <div class="stat-cell">
+        <div class="stat-cell-label">초안 회신 시간</div>
+        <div class="stat-num">48<span class="stat-unit">h</span></div>
+        <div class="stat-desc">요청 접수 후 평균 48시간 내 1차 비교표 초안 전달. 단일 창구로 견적·납기·데이터 동시 회신.</div>
+      </div>
+    </div>
+
+    <!-- Case study slot — removed; future "DB 보유 현황" content goes here -->
+  </div>
+</section>
+
+<!-- PROCESS SECTION -->
+<section class="process-section" data-theme="dark">
+  <div class="process-inner">
+    <div class="section-label">프로세스</div>
+    <h2 class="section-h2">
+      Define · Compare · Deliver<br/>
+      <span>3단계로 비교 근거를 만든다</span>
+    </h2>
+    <div class="process-grid">
+
+      <!-- Step 1 -->
+      <div class="process-card">
+        <div class="process-step">01 / 03</div>
+        <div class="process-en">Define</div>
+        <div class="process-kr">요구사항 입력</div>
+        <div class="artifact-doc">
+          <div class="artifact-doc-head">
+            <div class="artifact-icon">📋</div>
+            <div>
+              <div class="artifact-doc-title">맞춤 추천 폼</div>
+              <div class="artifact-doc-sub">정격조건 · 환경 · 수량</div>
+            </div>
+          </div>
+          <div class="artifact-items">
+            <div class="artifact-item">정격 토크 · 속도(RPM)</div>
+            <div class="artifact-item">전압 · 전류</div>
+            <div class="artifact-item">사용 환경(온도·IP)</div>
+            <div class="artifact-item">예상 수량</div>
+          </div>
+        </div>
+        <div class="process-body">필요 조건을 폼에 입력. 누락·후속 항목은 담당자가 확인.</div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="process-card">
+        <div class="process-step">02 / 03</div>
+        <div class="process-en">Compare</div>
+        <div class="process-kr">크로스브랜드 비교</div>
+        <div class="artifact-doc">
+          <div class="artifact-doc-head">
+            <div class="artifact-icon">📊</div>
+            <div>
+              <div class="artifact-doc-title">크로스브랜드 비교표</div>
+              <div class="artifact-doc-sub">15개사 중 조건 부합 모델 추출</div>
+            </div>
+          </div>
+          <div class="artifact-items">
+            <div class="artifact-item">브랜드 · 모델명</div>
+            <div class="artifact-item">정격 토크 / RPM</div>
+            <div class="artifact-item">전압 · 전류</div>
+            <div class="artifact-item">효율 · 치수</div>
+          </div>
+        </div>
+        <div class="process-body">크로스브랜드 비교표. 조건 부합 모델만 자동 추출.</div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="process-card">
+        <div class="process-step">03 / 03</div>
+        <div class="process-en">Deliver</div>
+        <div class="process-kr">48시간 내 회신</div>
+        <div class="artifact-doc">
+          <div class="artifact-doc-head">
+            <div class="artifact-icon">✅</div>
+            <div>
+              <div class="artifact-doc-title">48h 초안 회신</div>
+              <div class="artifact-doc-sub">폼 접수 후 평균 48시간</div>
+            </div>
+          </div>
+          <div class="artifact-items">
+            <div class="artifact-item">1차 비교표</div>
+            <div class="artifact-item">추천 모델 3–5개</div>
+            <div class="artifact-item">후속 Q&amp;A 대응</div>
+          </div>
+        </div>
+        <div class="process-body">맞춤 추천 폼 접수 후 평균 48시간 내 1차 비교표 초안 회신. 후속 질의도 동일 SLA로 대응.</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" data-theme="dark">
+  <div class="cta-aurora"></div>
+  <div class="cta-inner">
+    <h2 class="cta-h2">
+      부품 하나 잘못 골라서<br/>날리는 3주,<br/>
+      <span>비교 근거 하나면 막을 수 있습니다.</span>
+    </h2>
+    <p class="cta-sub">지금 요구사항을 보내주세요. 48시간 내 비교표 초안을 드립니다.</p>
+    <div class="cta-btns">
+      <button class="btn-p">맞춤 추천받기</button>
+      <button class="btn-g">기술 자료 받기</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer data-theme="dark">
+  <div class="foot-inner">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <img src="assets/02_logo-white.svg" alt="RIOTECH"/>
+        <p>글로벌 모터 비교 검증사<br/>Global Motor Comparison Specialist</p>
+      </div>
+      <div class="foot-col">
+        <h5>서비스</h5>
+        <a href="#">크로스브랜드 비교</a>
+        <a href="#">기술 자료</a>
+        <a href="#">케이스</a>
+      </div>
+      <div class="foot-col">
+        <h5>리소스</h5>
+        <a href="#">샘플 비교표</a>
+        <a href="#">비교 가이드</a>
+        <a href="#">샘플 리포트</a>
+      </div>
+      <div class="foot-col">
+        <h5>회사</h5>
+        <a href="#">회사 소개</a>
+        <a href="#">문의</a>
+        <a href="#">Privacy</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 RIOTECH</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  // Sample data — 12 models, 12V & 24V only
+  const DATA = [
+    // Assun — 12V
+    { brand:'Assun', model:'AM-BL2232AE 1212', volt:12, torque:10.2, speed:9050, current:120 },
+    { brand:'Assun', model:'AM-BL2232BF 1207', volt:12, torque:14.7, speed:5520, current:70 },
+    { brand:'Assun', model:'AM-BL2248BF 1206', volt:12, torque:26.4, speed:5000, current:80 },
+    // Assun — 24V
+    { brand:'Assun', model:'AM-BL2232AE 2412', volt:24, torque:10.8, speed:9330, current:65 },
+    { brand:'Assun', model:'AM-BL2232BF 2407', volt:24, torque:14.8, speed:5550, current:40 },
+    { brand:'Assun', model:'AM-BL2248AE 2412', volt:24, torque:22.5, speed:10400, current:280 },
+    { brand:'Assun', model:'AM-BL2248AE 2432', volt:24, torque:22.8, speed:30500, current:380 },
+    { brand:'Assun', model:'AM-BL2248BF 2406', volt:24, torque:26.5, speed:5300, current:45 },
+    // Fulling — 24V
+    { brand:'Fulling', model:'FL22SBL58-24V',  volt:24, torque:21.0, speed:45000, current:560 },
+    { brand:'Fulling', model:'FL22SBL70-24V',  volt:24, torque:41.0, speed:33000, current:700 },
+    { brand:'Fulling', model:'FL22RBL45-24V',  volt:24, torque:8.0,  speed:4600, current:27 },
+    { brand:'Fulling', model:'FL22RBL70-24V',  volt:24, torque:20.0, speed:3800, current:56 },
+    // Orbray — 24V
+    { brand:'Orbray', model:'B4S22-3210B',     volt:24, torque:9.7,  speed:6096, current:53 },
+    { brand:'Orbray', model:'BMS22-2413B',     volt:24, torque:4.6,  speed:10286, current:80 },
+    // Portescap — 12V
+    { brand:'Portescap', model:'22ECT35 10B 32',  volt:12, torque:20.0, speed:8140, current:100 },
+    { brand:'Portescap', model:'22ECT48 10B 14',  volt:12, torque:41.6, speed:9011, current:155 },
+    // Portescap — 24V
+    { brand:'Portescap', model:'22ECP35 8B 184',  volt:24, torque:14.3, speed:10095, current:30 },
+    { brand:'Portescap', model:'22ECP45 8B 154',  volt:24, torque:27.7, speed:6332, current:25 },
+    { brand:'Portescap', model:'22ECP45 8B 82',   volt:24, torque:29.4, speed:13663, current:60 },
+    { brand:'Portescap', model:'22ECP60 8B 90',   volt:24, torque:50.5, speed:6633, current:40 },
+    { brand:'Portescap', model:'22ECS45 10B 38',  volt:24, torque:26.8, speed:32421, current:160 },
+    { brand:'Portescap', model:'22ECS45 10B 30',  volt:24, torque:26.7, speed:41814, current:195 },
+    { brand:'Portescap', model:'22ECS45 10B 24',  volt:24, torque:26.8, speed:51600, current:240 },
+    { brand:'Portescap', model:'22ECS45 10B 18',  volt:24, torque:26.6, speed:67256, current:300 },
+    { brand:'Portescap', model:'22ECS60 10B 24',  volt:24, torque:45.0, speed:29702, current:120 },
+    { brand:'Portescap', model:'22ECS60 10B 21',  volt:24, torque:44.5, speed:33670, current:150 },
+    { brand:'Portescap', model:'22ECS60 10B 17',  volt:24, torque:45.9, speed:43000, current:190 },
+    { brand:'Portescap', model:'22ECS60 10B 16',  volt:24, torque:44.1, speed:46030, current:210 },
+    { brand:'Portescap', model:'22ECT35 10B 52',  volt:24, torque:19.9, speed:10458, current:90 },
+    { brand:'Portescap', model:'22ECT35 10B 80',  volt:24, torque:19.5, speed:5968, current:40 },
+    { brand:'Portescap', model:'22ECT48 10B 23',  volt:24, torque:41.1, speed:11078, current:120 },
+    { brand:'Portescap', model:'22ECT48 10B 35',  volt:24, torque:40.8, speed:6915, current:70 },
+    { brand:'Portescap', model:'22ECT60 8B 9',    volt:24, torque:65.9, speed:19616, current:370 },
+    { brand:'Portescap', model:'22ECT60 8B 15',   volt:24, torque:66.9, speed:11206, current:170 },
+    { brand:'Portescap', model:'22ECT60 8B 21',   volt:24, torque:65.9, speed:7788, current:115 },
+    { brand:'Portescap', model:'22ECT82 10B 6',   volt:24, torque:98.4, speed:17645, current:435 },
+    { brand:'Portescap', model:'22ECT82 10B 9',   volt:24, torque:98.4, speed:11493, current:250 },
+    { brand:'Portescap', model:'22ECT82 10B 15',  volt:24, torque:98.8, speed:6689, current:130 },
+  ];
+
+  let sortCol = 'speed';
+  let sortDir = -1; // descending
+  let activeVolt = 24;
+  let minTorque = 0;
+  let minSpeed = 0;
+
+  const tbody = document.getElementById('ctBody');
+  const torqueRange = document.getElementById('torqueRange');
+  const speedRange  = document.getElementById('speedRange');
+  const torqueVal   = document.getElementById('torqueVal');
+  const speedVal    = document.getElementById('speedVal');
+  const matchCount  = document.getElementById('matchCount');
+  const totalCount  = document.getElementById('totalCount');
+
+  function fmt(n){ return n.toLocaleString(); }
+
+  function findBests(rows){
+    if(!rows.length) return {};
+    const best = {};
+    ['torque','speed'].forEach(k => {
+      const max = Math.max(...rows.map(r=>r[k]));
+      best[k] = max;
+    });
+    return best;
+  }
+
+  function render(){
+    // Filter
+    let filtered = DATA.filter(r =>
+      r.volt === activeVolt &&
+      r.torque >= minTorque &&
+      r.speed >= minSpeed
+    );
+    // Sort
+    filtered.sort((a,b) => (a[sortCol] - b[sortCol]) * sortDir);
+    const bests = findBests(filtered);
+
+    tbody.innerHTML = '';
+    filtered.forEach(r => {
+      const tr = document.createElement('tr');
+      const bestT = r.torque === bests.torque ? ' ct-best' : '';
+      const bestS = r.speed === bests.speed ? ' ct-best' : '';
+      tr.innerHTML = `
+        <td><div class="td-name">${r.brand}</div><div class="td-model">${r.model}</div></td>
+        <td><span class="td-num">${r.volt}</span> <span class="td-unit">V</span></td>
+        <td><span class="td-num${bestT}">${fmt(r.torque)}</span> <span class="td-unit">mNm</span></td>
+        <td><span class="td-num${bestS}">${fmt(r.speed)}</span> <span class="td-unit">rpm</span></td>`;
+      tbody.appendChild(tr);
+    });
+
+    matchCount.textContent = filtered.length;
+    totalCount.textContent = DATA.filter(r=>r.volt===activeVolt).length;
+  }
+
+  // Voltage toggle
+  document.querySelectorAll('.volt-pill').forEach(btn => {
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('.volt-pill').forEach(b=>b.classList.remove('active'));
+      this.classList.add('active');
+      activeVolt = parseInt(this.dataset.volt);
+      render();
+    });
+  });
+
+  // Range sliders — first interaction also dismisses the hint label + thumb pulse
+  function dismissHint() {
+    const hint = document.querySelector('.slider-hint');
+    if (hint) hint.style.opacity = '0';
+    document.querySelectorAll('.filter-range').forEach(r => r.classList.add('touched'));
+    setTimeout(() => hint && hint.remove(), 400);
+  }
+  torqueRange.addEventListener('input', function(){
+    minTorque = parseFloat(this.value);
+    torqueVal.textContent = minTorque % 1 === 0 ? minTorque : minTorque.toFixed(1);
+    dismissHint();
+    render();
+  });
+  speedRange.addEventListener('input', function(){
+    minSpeed = parseFloat(this.value);
+    speedVal.textContent = fmt(minSpeed);
+    dismissHint();
+    render();
+  });
+
+  // Column sort
+  document.querySelectorAll('.ct th[data-col]').forEach(th => {
+    th.addEventListener('click', function(){
+      const col = this.dataset.col;
+      if(sortCol === col) sortDir *= -1;
+      else { sortCol = col; sortDir = -1; }
+      document.querySelectorAll('.ct th').forEach(t => {
+        t.classList.remove('sorted');
+      });
+      this.classList.add('sorted');
+      this.querySelector('.sort-arrow').textContent = sortDir === -1 ? '▼' : '▲';
+      render();
+    });
+  });
+
+  // Reset
+  document.getElementById('btnReset').addEventListener('click', function(){
+    activeVolt = 24;
+    minTorque = 0; minSpeed = 0;
+    torqueRange.value = 0; speedRange.value = 0;
+    torqueVal.textContent = '0'; speedVal.textContent = '0';
+    document.querySelectorAll('.volt-pill').forEach(b=>b.classList.remove('active'));
+    document.querySelector('.volt-pill[data-volt="24"]').classList.add('active');
+    sortCol = 'speed'; sortDir = -1;
+    document.querySelectorAll('.ct th').forEach(t => {
+      t.classList.remove('sorted');
+    });
+    const spdTh = document.querySelector('.ct th[data-col="speed"]');
+    spdTh.classList.add('sorted');
+    spdTh.querySelector('.sort-arrow').textContent = '▼';
+    render();
+  });
+
+  // Initial render
+  render();
+})();
+
+// Mercury-style scroll-driven theme transition (late + quick scrub)
+// 파트너 로고 티커는 흰 배경이어야 하므로, proof-section이 충분히 올라오기 전까지
+// body를 흰색으로 유지한다. proof-section top이 viewport 8% → 0%를 지나는
+// 매우 짧은 구간에서만 빠르게 navy로 전환해 로고 흰 띠가 화면 밖으로 빠질 때 전환되게 한다.
+(function(){
+  gsap.registerPlugin(ScrollTrigger);
+  const nav = document.getElementById('main-nav');
+  const body = document.body;
+
+  // Three-stage theme: dark hero → light middle (proof/process) → dark cta+footer.
+  // First trigger flips to LIGHT when ticker is mostly visible.
+  ScrollTrigger.create({
+    trigger: '.ticker-band',
+    start: 'top 30%',
+    onEnter:     () => { body.classList.remove('theme-dark'); nav.classList.remove('nav-dark'); },
+    onLeaveBack: () => { body.classList.add('theme-dark');    nav.classList.add('nav-dark'); }
+  });
+  // Second trigger flips back to DARK when entering the cta section.
+  ScrollTrigger.create({
+    trigger: '.cta-section',
+    start: 'top 60%',
+    onEnter:     () => { body.classList.add('theme-dark');    nav.classList.add('nav-dark'); },
+    onLeaveBack: () => { body.classList.remove('theme-dark'); nav.classList.remove('nav-dark'); }
+  });
+})();
+</script>
+</body>
+</html>

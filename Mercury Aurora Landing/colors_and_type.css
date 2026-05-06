@@ -1,0 +1,171 @@
+/* Riotech Visual Style System — colors_and_type.css
+ * Single source of truth for colors + typography.
+ * Source: Riotech Visual Style System v1.0 (2026-04-29)
+ */
+
+/* -------------------------------------------------------------
+ * 1. Web fonts — primary stacks use system fallbacks.
+ * Pretendard Variable is loaded via the official CDN; JetBrains
+ * Mono via Google Fonts (substitute — see README ICONOGRAPHY note
+ * about font sourcing).
+ * ------------------------------------------------------------- */
+/* Pretendard Variable — official font file + CDN fallback. */
+@font-face {
+  font-family: "Pretendard Variable";
+  font-weight: 45 920;
+  font-style: normal;
+  font-display: swap;
+  src: url("./fonts/PretendardVariable.woff2") format("woff2-variations");
+}
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css");
+/* Inter + JetBrains Mono — official files + Google Fonts CDN fallback. */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap");
+@font-face {
+  font-family: "Inter";
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  src: url("./fonts/InterVariable.woff2") format("woff2-variations");
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+  src: url("./fonts/JetBrainsMono.ttf") format("truetype-variations");
+}
+
+:root {
+  /* ---------- 1. COLORS ---------- */
+  /* Brand */
+  --rt-brand-500: #1d4289;
+  --rt-brand-900: #002460;
+  --rt-brand-disabled: rgba(29, 66, 137, 0.4);
+
+  /* Surface */
+  --rt-canvas: #ffffff;
+  --rt-surface-soft: #f7f7f7;
+  --rt-surface-strong: #eef0f3;
+  --rt-surface-dark: #0a0b0d;
+  --rt-surface-dark-elevated: #16181c;
+
+  /* Ink / text */
+  --rt-ink: #0a0b0d;
+  --rt-body: #5b616e;
+  --rt-body-strong: #0a0b0d;
+  --rt-muted: #7c828a;
+  --rt-muted-soft: #a8acb3;
+  --rt-on-primary: #ffffff;
+  --rt-on-dark: #ffffff;
+  --rt-on-dark-soft: #a8acb3;
+
+  /* Hairlines */
+  --rt-hairline: #dee1e6;
+  --rt-hairline-soft: #eef0f3;
+
+  /* Compare semantics — text only, no fills */
+  --rt-compare-up: #05b169;
+  --rt-compare-down: #cf202f;
+
+  /* Logo grey */
+  --rt-logo-grey: #888b8d;
+
+  /* SAMPLE warning yellow (alt option) */
+  --rt-sample-warn: #f4b000;
+
+  /* ---------- 2. TYPOGRAPHY STACKS ---------- */
+  --rt-font-sans: "Pretendard Variable", Pretendard, -apple-system,
+    BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Noto Sans KR",
+    sans-serif;
+  --rt-font-latin: "Inter", -apple-system, system-ui, sans-serif;
+  --rt-font-mono: "JetBrains Mono", "Geist Mono", "SF Mono", Consolas, monospace;
+
+  /* ---------- 3. SPACING (4px base) ---------- */
+  --rt-space-xxs: 4px;
+  --rt-space-xs: 8px;
+  --rt-space-sm: 12px;
+  --rt-space-base: 16px;
+  --rt-space-md: 20px;
+  --rt-space-lg: 24px;
+  --rt-space-xl: 32px;
+  --rt-space-xxl: 48px;
+  --rt-space-section: 96px;
+
+  /* ---------- 4. RADIUS ---------- */
+  --rt-radius-xs: 4px;
+  --rt-radius-sm: 8px;
+  --rt-radius-md: 12px;
+  --rt-radius-lg: 16px;
+  --rt-radius-xl: 24px;
+  --rt-radius-pill: 100px;
+  --rt-radius-full: 9999px;
+
+  /* ---------- 5. ELEVATION (single tier) ---------- */
+  --rt-shadow-soft: 0 4px 12px rgba(0, 0, 0, 0.04);
+  --rt-shadow-product: 0 3px 5px 30px rgba(0, 0, 0, 0.22);
+  --rt-border-hairline: 1px solid var(--rt-hairline);
+
+  /* ---------- 6. LAYOUT ---------- */
+  --rt-content-max: 1200px;
+  --rt-section-pad: 96px;
+
+  /* ---------- 7. SEMANTIC TYPE (display weight 400 only) ---------- */
+  --rt-display-mega-size: 80px;
+  --rt-display-xl-size: 64px;
+  --rt-display-lg-size: 52px;
+  --rt-display-md-size: 44px;
+  --rt-display-sm-size: 36px;
+}
+
+/* ---------- Base reset / body ---------- */
+html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+body {
+  font-family: var(--rt-font-sans);
+  color: var(--rt-ink);
+  background: var(--rt-canvas);
+  font-size: 16px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* ---------- DISPLAY (weight 400, negative letter-spacing) ---------- */
+.rt-display-mega { font-size: 80px; font-weight: 400; line-height: 1.0; letter-spacing: -2px; }
+.rt-display-xl   { font-size: 64px; font-weight: 400; line-height: 1.0; letter-spacing: -1.6px; }
+.rt-display-lg   { font-size: 52px; font-weight: 400; line-height: 1.0; letter-spacing: -1.3px; }
+.rt-display-md   { font-size: 44px; font-weight: 400; line-height: 1.09; letter-spacing: -1px; }
+.rt-display-sm   { font-size: 36px; font-weight: 400; line-height: 1.11; letter-spacing: -0.5px; }
+
+/* ---------- TITLE / BODY ---------- */
+.rt-title-lg { font-size: 32px; font-weight: 400; line-height: 1.13; }
+.rt-title-md { font-size: 18px; font-weight: 600; line-height: 1.33; }
+.rt-title-sm { font-size: 16px; font-weight: 600; line-height: 1.25; }
+.rt-body-md  { font-size: 16px; font-weight: 400; line-height: 1.5; }
+.rt-body-strong { font-size: 16px; font-weight: 700; line-height: 1.5; }
+.rt-body-sm  { font-size: 14px; font-weight: 400; line-height: 1.5; }
+.rt-caption  { font-size: 13px; font-weight: 400; line-height: 1.5; }
+.rt-caption-strong { font-size: 12px; font-weight: 600; line-height: 1.5; }
+
+/* ---------- NUMBER (mono — compare tables only) ---------- */
+.rt-number-display { font-family: var(--rt-font-mono); font-size: 18px; font-weight: 500; line-height: 1.4; }
+.rt-number-sm      { font-family: var(--rt-font-mono); font-size: 14px; font-weight: 500; line-height: 1.4; }
+
+/* ---------- BUTTON / NAV ---------- */
+.rt-button       { font-size: 16px; font-weight: 600; line-height: 1.15; }
+.rt-button-large { font-size: 18px; font-weight: 600; line-height: 1.15; }
+.rt-nav-link     { font-size: 14px; font-weight: 500; line-height: 1.4; }
+
+/* ---------- SEMANTIC HEADINGS (so plain h1..h4 still look right) ---------- */
+h1 { font-size: 80px; font-weight: 400; line-height: 1.0; letter-spacing: -2px; margin: 0 0 24px; }
+h2 { font-size: 52px; font-weight: 400; line-height: 1.0; letter-spacing: -1.3px; margin: 0 0 20px; }
+h3 { font-size: 32px; font-weight: 400; line-height: 1.13; margin: 0 0 16px; }
+h4 { font-size: 18px; font-weight: 600; line-height: 1.33; margin: 0 0 12px; }
+p  { font-size: 16px; font-weight: 400; line-height: 1.5; color: var(--rt-body); margin: 0 0 16px; }
+code { font-family: var(--rt-font-mono); font-size: 14px; }
+
+/* ---------- Mobile downscale (≤640px) ---------- */
+@media (max-width: 640px) {
+  h1, .rt-display-mega { font-size: 40px; letter-spacing: -1px; }
+  .rt-display-xl  { font-size: 36px; }
+  .rt-display-lg  { font-size: 32px; }
+  .rt-display-md  { font-size: 28px; }
+}
